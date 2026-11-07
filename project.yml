@@ -120,7 +120,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: $(HEELER_BUNDLE_ID)
         # Home-screen name; the App Store listing is "Heeler for herdr".
-        INFOPLIST_KEY_CFBundleDisplayName: Heeler
+        INFOPLIST_KEY_CFBundleDisplayName: Heeler J
         MARKETING_VERSION: "0.1.18"
         CURRENT_PROJECT_VERSION: "43"
         # Scan to Pair (#62) reads the Pairing Code QR from the computer screen.

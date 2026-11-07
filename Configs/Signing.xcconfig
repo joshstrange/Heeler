@@ -2,8 +2,8 @@
 // overrides in a gitignored Local.xcconfig next to this file
 // (CONTRIBUTING.md). scripts/release-signing.py checks these values.
 
-DEVELOPMENT_TEAM = 9VM4RM39R3
-HEELER_BUNDLE_ID = dev.bybee.heeler
+DEVELOPMENT_TEAM = 6TVZ6QN944
+HEELER_BUNDLE_ID = com.joshstrange.heeler
 
 // The app's entitlements set aps-environment to development for Debug and
 // local device builds (sandbox APNs); App Store / TestFlight re-signing
