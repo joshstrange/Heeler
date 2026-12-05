@@ -17,8 +17,8 @@ LOG=${LOG:-build/josh-update.log}
 IDENTITY_FILES="project.yml Sources/Heeler/Heeler.entitlements
 Sources/HeelerNotificationService/HeelerNotificationService.entitlements
 Sources/HeelerWidgets/HeelerWidgets.entitlements
-Sources/HeelerNotificationCore/NotificationKeyStore.swift
-Sources/Heeler/Notifications/NotificationRelayEndpoint.swift"
+Packages/HeelerKit/Sources/HeelerCore/NotificationCore/NotificationKeyStore.swift
+Packages/HeelerKit/Sources/HeelerCore/Notifications/NotificationRelayEndpoint.swift"
 
 say() { printf '%s\n' "update: $*"; }
 stop() { say "$*"; exit 2; }
@@ -45,6 +45,13 @@ fi
 
 say "upstream $(git rev-parse --short "$old_base")..$(git rev-parse --short "$new_base"): $(git rev-list --count "$old_base..$new_base") commits"
 
+# Mid-rebase the checked-out apply-identity.sh is whichever copy the replayed
+# commit holds, which can predate upstream moving a file. Use this branch's.
+identity=$(mktemp -t heeler-apply-identity)
+trap 'rm -f "$identity"' EXIT
+cp scripts/josh/apply-identity.sh "$identity"
+root=$(pwd)
+
 if ! git rebase -q upstream/main; then
   while :; do
     conflicted=$(git diff --name-only --diff-filter=U)
@@ -55,7 +62,7 @@ if ! git rebase -q upstream/main; then
         *) git rebase --abort; stop "conflict outside the identity files: $f" ;;
       esac
     done
-    scripts/josh/apply-identity.sh
+    HEELER_ROOT="$root" sh "$identity" || { git rebase --abort; stop "apply-identity failed mid-rebase"; }
     git add -- $IDENTITY_FILES
     GIT_EDITOR=true git rebase --continue || continue
   done
