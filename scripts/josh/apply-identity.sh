@@ -5,7 +5,9 @@
 # file. Only identifiers Apple ties to a team are changed; keychain service
 # names, logger subsystems and task identifiers stay as upstream has them.
 set -eu
-cd "$(dirname "$0")/../.."
+# HEELER_ROOT: update.sh runs a saved copy of this script mid-rebase, when the
+# checked-out copy may be an older one.
+cd "${HEELER_ROOT:-$(dirname "$0")/../..}"
 
 TEAM=6TVZ6QN944                      # GrubBux LLC
 OLD=dev.bybee.heeler
@@ -26,24 +28,24 @@ sed -i '' \
 for f in Sources/Heeler/Heeler.entitlements \
          Sources/HeelerNotificationService/HeelerNotificationService.entitlements \
          Sources/HeelerWidgets/HeelerWidgets.entitlements \
-         Sources/HeelerNotificationCore/NotificationKeyStore.swift; do
+         Packages/HeelerKit/Sources/HeelerCore/NotificationCore/NotificationKeyStore.swift; do
   sed -i '' "s/group\.$OLD\.shared/group.$NEW.shared/" "$f"
 done
 
 # Default Push Relay. The app writes this into each Host's notify.json, so the
 # Host Helper follows it; the official relay can only sign for upstream's ID.
 sed -i '' -E "s#(static let productionBaseURLString = )\"[^\"]*\"#\\1\"$RELAY\"#" \
-  Sources/Heeler/Notifications/NotificationRelayEndpoint.swift
+  Packages/HeelerKit/Sources/HeelerCore/Notifications/NotificationRelayEndpoint.swift
 
 # Fail loudly if upstream moved something this script expects to change.
 left=$(grep -nE "9VM4RM39R3|PRODUCT_BUNDLE_IDENTIFIER: $OLD|group\.$OLD" project.yml \
-  Sources/*/*.entitlements Sources/HeelerNotificationCore/NotificationKeyStore.swift || true)
+  Sources/*/*.entitlements Packages/HeelerKit/Sources/HeelerCore/NotificationCore/NotificationKeyStore.swift || true)
 if [ -n "$left" ]; then
   echo "apply-identity: still names the upstream identity:" >&2
   echo "$left" >&2
   exit 1
 fi
 grep -q "CFBundleDisplayName: $NAME" project.yml || { echo "apply-identity: display name not set" >&2; exit 1; }
-grep -q "productionBaseURLString = \"$RELAY\"" Sources/Heeler/Notifications/NotificationRelayEndpoint.swift \
+grep -q "productionBaseURLString = \"$RELAY\"" Packages/HeelerKit/Sources/HeelerCore/Notifications/NotificationRelayEndpoint.swift \
   || { echo "apply-identity: relay default not set" >&2; exit 1; }
 echo "apply-identity: $NEW on team $TEAM"
