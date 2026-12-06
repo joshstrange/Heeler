@@ -28,7 +28,7 @@ sed -i '' \
 for f in Sources/Heeler/Heeler.entitlements \
          Sources/HeelerNotificationService/HeelerNotificationService.entitlements \
          Sources/HeelerWidgets/HeelerWidgets.entitlements \
-         Packages/HeelerKit/Sources/HeelerCore/NotificationCore/NotificationKeyStore.swift; do
+         Packages/HeelerKit/Sources/HeelerExtensionCore/NotificationCore/NotificationKeyStore.swift; do
   sed -i '' "s/group\.$OLD\.shared/group.$NEW.shared/" "$f"
 done
 
@@ -39,7 +39,7 @@ sed -i '' -E "s#(static let productionBaseURLString = )\"[^\"]*\"#\\1\"$RELAY\"#
 
 # Fail loudly if upstream moved something this script expects to change.
 left=$(grep -nE "9VM4RM39R3|PRODUCT_BUNDLE_IDENTIFIER: $OLD|group\.$OLD" project.yml \
-  Sources/*/*.entitlements Packages/HeelerKit/Sources/HeelerCore/NotificationCore/NotificationKeyStore.swift || true)
+  Sources/*/*.entitlements Packages/HeelerKit/Sources/HeelerExtensionCore/NotificationCore/NotificationKeyStore.swift || true)
 if [ -n "$left" ]; then
   echo "apply-identity: still names the upstream identity:" >&2
   echo "$left" >&2
