@@ -17,7 +17,7 @@ LOG=${LOG:-build/josh-update.log}
 IDENTITY_FILES="project.yml Sources/Heeler/Heeler.entitlements
 Sources/HeelerNotificationService/HeelerNotificationService.entitlements
 Sources/HeelerWidgets/HeelerWidgets.entitlements
-Packages/HeelerKit/Sources/HeelerCore/NotificationCore/NotificationKeyStore.swift
+Packages/HeelerKit/Sources/HeelerExtensionCore/NotificationCore/NotificationKeyStore.swift
 Packages/HeelerKit/Sources/HeelerCore/Notifications/NotificationRelayEndpoint.swift"
 
 say() { printf '%s\n' "update: $*"; }
