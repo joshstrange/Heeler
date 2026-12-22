@@ -15,16 +15,18 @@ NEW=com.joshstrange.heeler
 NAME="Heeler J"                      # home-screen name, to tell it from TestFlight's
 RELAY=https://heeler-apns.joshstrange.com   # relay/wrangler.josh.toml; signs for $NEW
 
-# project.yml: team, bundle IDs, app group, display name.
+# Signing.xcconfig: team and the bundle ID every target's ID derives from.
 sed -i '' \
-  -e "s/DEVELOPMENT_TEAM: 9VM4RM39R3/DEVELOPMENT_TEAM: $TEAM/" \
-  -e "s/PRODUCT_BUNDLE_IDENTIFIER: $OLD/PRODUCT_BUNDLE_IDENTIFIER: $NEW/" \
-  -e "s/group\.$OLD\.shared/group.$NEW.shared/" \
+  -e "s/^DEVELOPMENT_TEAM = .*/DEVELOPMENT_TEAM = $TEAM/" \
+  -e "s/^HEELER_BUNDLE_ID = .*/HEELER_BUNDLE_ID = $NEW/" \
+  Configs/Signing.xcconfig
+
+# project.yml: display name.
+sed -i '' \
   -e "s/INFOPLIST_KEY_CFBundleDisplayName: Heeler\$/INFOPLIST_KEY_CFBundleDisplayName: $NAME/" \
   project.yml
 
-# Entitlements (XcodeGen also rewrites these from project.yml) and the one
-# Swift constant that names the app group.
+# Entitlements and the one Swift constant that names the app group.
 for f in Sources/Heeler/Heeler.entitlements \
          Sources/HeelerNotificationService/HeelerNotificationService.entitlements \
          Sources/HeelerWidgets/HeelerWidgets.entitlements \
@@ -38,13 +40,15 @@ sed -i '' -E "s#(static let productionBaseURLString = )\"[^\"]*\"#\\1\"$RELAY\"#
   Packages/HeelerKit/Sources/HeelerCore/Notifications/NotificationRelayEndpoint.swift
 
 # Fail loudly if upstream moved something this script expects to change.
-left=$(grep -nE "9VM4RM39R3|PRODUCT_BUNDLE_IDENTIFIER: $OLD|group\.$OLD" project.yml \
+left=$(grep -nE "9VM4RM39R3|PRODUCT_BUNDLE_IDENTIFIER: $OLD|group\.$OLD" project.yml Configs/Signing.xcconfig \
   Sources/*/*.entitlements Packages/HeelerKit/Sources/HeelerExtensionCore/NotificationCore/NotificationKeyStore.swift || true)
 if [ -n "$left" ]; then
   echo "apply-identity: still names the upstream identity:" >&2
   echo "$left" >&2
   exit 1
 fi
+grep -qx "DEVELOPMENT_TEAM = $TEAM" Configs/Signing.xcconfig || { echo "apply-identity: team not set" >&2; exit 1; }
+grep -qx "HEELER_BUNDLE_ID = $NEW" Configs/Signing.xcconfig || { echo "apply-identity: bundle ID not set" >&2; exit 1; }
 grep -q "CFBundleDisplayName: $NAME" project.yml || { echo "apply-identity: display name not set" >&2; exit 1; }
 grep -q "productionBaseURLString = \"$RELAY\"" Packages/HeelerKit/Sources/HeelerCore/Notifications/NotificationRelayEndpoint.swift \
   || { echo "apply-identity: relay default not set" >&2; exit 1; }
